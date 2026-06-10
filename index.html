@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>UMMI KHURSUM SOFTWARE TECHNOLOGIES | AI · Cyber · Innovation</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: modern sans & mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0c12;
+            color: #eef2ff;
+            line-height: 1.5;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* background motion layers: 0 & 1 (matrix rain + digital grid + glitch effects) */
+        .bg-motion-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .layer-0 {
+            background: radial-gradient(circle at 20% 40%, rgba(0, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0) 70%);
+            animation: slowDrift 22s infinite alternate;
+        }
+
+        .layer-1 {
+            background-image: repeating-linear-gradient(0deg, rgba(0, 255, 196, 0.08) 0px, rgba(0, 255, 196, 0.08) 1px, transparent 1px, transparent 8px);
+            animation: scanMove 12s linear infinite;
+        }
+
+        /* matrix rain canvas */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+        }
+
+        /* glitch overlay */
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            background: repeating-linear-gradient(0deg, rgba(0, 255, 255, 0.02) 0px, rgba(255, 0, 255, 0.02) 2px, transparent 2px, transparent 6px);
+            mix-blend-mode: overlay;
+            animation: glitchFlicker 0.3s infinite;
+        }
+
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate(3%, 2%) scale(1.2); opacity: 0.9; }
+        }
+
+        @keyframes scanMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 20px; }
+        }
+
+        @keyframes glitchFlicker {
+            0% { opacity: 0.2; }
+            100% { opacity: 0.5; }
+        }
+
+        /* main content layer */
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 4rem;
+        }
+
+        /* modern glassmorphic card style */
+        .glass-card {
+            background: rgba(15, 20, 30, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: #0ff;
+            box-shadow: 0 0 18px rgba(0, 255, 255, 0.3);
+        }
+
+        /* navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            background: rgba(5, 8, 15, 0.7);
+            backdrop-filter: blur(14px);
+            border-radius: 60px;
+            border: 1px solid rgba(0, 255, 255, 0.35);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #aaffff, #00ccff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo span {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            display: block;
+            color: #6ee7ff;
+        }
+        .nav-links a {
+            color: #ddd;
+            margin-left: 1.8rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: #0ff;
+            text-shadow: 0 0 5px cyan;
+        }
+
+        /* progress bar preloader style (animated loading bar) */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #1e2a3a;
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #0ff, #f0f);
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        /* hero section */
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+            padding: 2rem 2rem;
+            margin-bottom: 3rem;
+        }
+        .hero-text {
+            flex: 1;
+        }
+        .hero-text h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .typewriter {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            margin: 1rem 0;
+            border-right: 2px solid cyan;
+            white-space: nowrap;
+            overflow: hidden;
+            width: fit-content;
+            animation: blinkCursor 0.8s step-end infinite;
+        }
+        @keyframes blinkCursor {
+            50% { border-color: transparent; }
+        }
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat h3 {
+            font-size: 2rem;
+            color: #0ff;
+        }
+
+        /* service cards */
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 2.5rem 0 1.5rem;
+            text-align: center;
+            background: linear-gradient(135deg, #eee, #8ec5fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem;
+        }
+        .service-card {
+            background: rgba(20, 28, 40, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            text-align: center;
+            transition: 0.25s;
+            border: 1px solid rgba(0,255,200,0.2);
+        }
+        .service-card i {
+            font-size: 2.8rem;
+            color: #0ff;
+            margin-bottom: 1rem;
+        }
+        .service-card h3 {
+            margin-bottom: 0.5rem;
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: #0ff;
+            box-shadow: 0 10px 28px rgba(0,255,255,0.2);
+        }
+
+        /* Contact & AI whatsapp + email */
+        .contact-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .contact-info, .contact-form {
+            flex: 1;
+            padding: 1.5rem;
+        }
+        .ai-chat-badge {
+            background: linear-gradient(145deg, #0a1a2a, #03101a);
+            border-radius: 2rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+            border: 1px solid cyan;
+        }
+        .whatsapp-btn, .mail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #25D366;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            margin: 0.5rem 0.5rem 0 0;
+            transition: 0.2s;
+        }
+        .mail-btn {
+            background: #1e2a47;
+            border: 1px solid #0ff;
+        }
+        .whatsapp-btn:hover, .mail-btn:hover {
+            transform: scale(1.03);
+            filter: brightness(1.1);
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #111a24;
+            border: 1px solid #2c3e55;
+            border-radius: 30px;
+            color: white;
+            outline: none;
+        }
+        button {
+            background: linear-gradient(95deg, #0cf, #096);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #000;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 12px cyan;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(0,255,255,0.3);
+        }
+
+        /* responsive */
+        @media (max-width: 850px) {
+            .main-wrapper { padding: 1rem; }
+            .navbar { flex-direction: column; gap: 1rem; text-align: center; }
+            .nav-links a { margin: 0 1rem; }
+            .hero-text h2 { font-size: 2rem; }
+            .typewriter { white-space: normal; font-size: 1rem; width: 100%; }
+            .hero-stats { flex-wrap: wrap; justify-content: center; }
+        }
+
+        @media (max-width: 580px) {
+            .services-grid { grid-template-columns: 1fr; }
+        }
+
+        /* custom glitch text */
+        .glitch-text {
+            animation: glitch 1.5s infinite;
+        }
+        @keyframes glitch {
+            0%,100% { text-shadow: -2px 0 red, 2px 0 blue; opacity: 1; }
+            25% { text-shadow: 2px 0 red, -2px 0 blue; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- BACKGROUND MOTIONS 0 & 1 + MATRIX + HACKING EFFECT -->
+<div class="bg-motion-layer layer-0"></div>
+<div class="bg-motion-layer layer-1"></div>
+<canvas id="matrixCanvas"></canvas>
+<div class="glitch-overlay"></div>
+
+<div class="main-wrapper">
+    <!-- Navigation -->
+    <div class="navbar">
+        <div class="logo">
+            <h1>UMMI KHURSUM<br><span>SOFTWARE TECHNOLOGIES NIGERIA LIMITED</span></h1>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active">Home</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Connect AI</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </div>
+
+    <!-- Progress bar simulating processing (appears on load) -->
+    <div class="progress-container" id="progressBarContainer">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="glass-card hero">
+        <div class="hero-text">
+            <h2>Innovative AI · Cyber · <span class="glitch-text">Secure</span> Ecosystems</h2>
+            <div class="typewriter" id="typewriterEl">>_ driving digital transformation in Nigeria & beyond</div>
+            <p style="margin-top: 1rem;">Software Development | AI Solutions | Cybersecurity | IoT | e-Governance | Cloud Services | ICT Consultancy</p>
+            <div class="hero-stats">
+                <div class="stat"><h3>5+</h3><span>Years Experience</span></div>
+                <div class="stat"><h3>100+</h3><span>Projects Deployed</span></div>
+                <div class="stat"><h3>24/7</h3><span>AI Support</span></div>
+            </div>
+        </div>
+        <div style="flex: 0.5; text-align: center;">
+            <i class="fas fa-robot" style="font-size: 8rem; color: #0ff; opacity: 0.7;"></i>
+        </div>
+    </div>
+
+    <!-- Services section -->
+    <div id="services">
+        <h2 class="section-title"><i class="fas fa-cogs"></i> Core Tech Domains</h2>
+        <div class="services-grid">
+            <div class="service-card"><i class="fas fa-code"></i><h3>Software Dev</h3><p>Full-stack, Agile, Scalable enterprise apps.</p></div>
+            <div class="service-card"><i class="fas fa-shield-alt"></i><h3>Cybersecurity</h3><p>Pen testing, SOC, data protection, zero-trust.</p></div>
+            <div class="service-card"><i class="fas fa-brain"></i><h3>AI Solutions</h3><p>LLM, predictive models, healthcare AI & automation.</p></div>
+            <div class="service-card"><i class="fas fa-cloud-upload-alt"></i><h3>Cloud & IoT</h3><p>AWS/Azure, edge computing, smart devices.</p></div>
+            <div class="service-card"><i class="fas fa-chalkboard-teacher"></i><h3>ICT Training</h3><p>Workshops, certifications & digital literacy.</p></div>
+            <div class="service-card"><i class="fas fa-chart-line"></i><h3>e-Governance</h3><p>Digital platforms for transparent administration.</p></div>
+        </div>
+    </div>
+
+    <!-- AI + Contact section (whatsapp + email) -->
+    <div id="contact">
+        <h2 class="section-title"><i class="fab fa-whatsapp"></i> AI Assistant & Contact Hub</h2>
+        <div class="glass-card contact-flex">
+            <div class="contact-info">
+                <h3><i class="fas fa-headset"></i> 24/7 AI Virtual Assistant</h3>
+                <p>Our intelligent chatbot (powered by GenAI) can answer queries, schedule demos, and guide support. Try instant WhatsApp AI or email us.</p>
+                <div class="ai-chat-badge">
+                    <i class="fas fa-microchip"></i> <strong>AI · Hacking Defense Ready</strong><br>
+                    <span style="font-size:0.9rem;">Real-time threat monitoring + automated responses</span>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <a href="https://wa.me/2349131797675?text=Hello%20UMMI%20KHURSUM%20TECH%20-%20I%20need%20expert%20tech%20solutions" target="_blank" class="whatsapp-btn"><i class="fab fa-whatsapp"></i> Chat on WhatsApp (AI support)</a>
+                    <a href="mailto:mbbsmohd@gmail.com?subject=Tech%20Inquiry%20from%20Website" class="mail-btn"><i class="far fa-envelope"></i> Send Email Direct</a>
+                </div>
+                <p style="margin-top: 1rem;"><i class="fas fa-map-marker-alt"></i> Kandahar Street, Opposite First Bank, Potiskum, Yobe State, Nigeria</p>
+                <p><i class="fas fa-phone-alt"></i> +234 913 179 7675  | RC: 8793953</p>
+            </div>
+            <div class="contact-form">
+                <h3>Quick Message <i class="fas fa-paper-plane"></i></h3>
+                <form id="quickContact">
+                    <input type="text" placeholder="Full Name" id="nameInput" required>
+                    <input type="email" placeholder="Email Address" id="emailInput" required>
+                    <textarea rows="3" placeholder="Project / AI consultation ..." id="msgInput"></textarea>
+                    <button type="submit"><i class="fas fa-bolt"></i> Send & AI Reply Simulation</button>
+                </form>
+                <div id="formFeedback" style="margin-top: 12px; font-size:0.9rem; color:#0ff;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Credentials & Animation motion bar (second progressing) -->
+    <div style="margin: 2rem 0;">
+        <div class="glass-card" style="padding: 1.5rem; text-align: center;">
+            <h3><i class="fas fa-chart-simple"></i> Live Cyber Readiness Index</h3>
+            <div class="progress-container" style="margin: 1rem 0;">
+                <div class="progress-fill" id="dynamicProgress" style="width: 76%;"></div>
+            </div>
+            <p><span id="progressPercent">76%</span> Security & AI Resiliency · <span id="dynamicLabel">Real-time simulation</span></p>
+            <button id="boostBtn" style="background:#0a2f44;"><i class="fas fa-sync-alt"></i> Simulate Load / AI Processing</button>
+        </div>
+    </div>
+
+    <!-- Footer with additional copyright -->
+    <footer>
+        <p>© 2026 UMMI KHURSUM SOFTWARE TECHNOLOGIES NIGERIA LIMITED — CAMA Incorporated | Innovate. Secure. Scale.</p>
+        <p><i class="fas fa-dragon"></i> Digital sovereignty | AI-Driven Cybersecurity | Nigeria's tech frontier</p>
+    </footer>
+</div>
+
+<script>
+    // ========== MATRIX RAIN (Hacking Animation) ==========
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = "01アイウエオカキクケコABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+{}[]|;:,.<>/?";
+    const fontSize = 16;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0f0';
+        ctx.font = `bold ${fontSize}px 'Space Mono'`;
+        for(let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 55);
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array(columns).fill(1);
+    });
+
+    // PROGRESS BAR ANIMATION ON LOAD (hacking / processing feel)
+    let progressFill = document.getElementById('progressFill');
+    let width = 0;
+    const interval = setInterval(() => {
+        if (width >= 100) {
+            clearInterval(interval);
+            progressFill.style.width = '100%';
+            setTimeout(() => {
+                progressFill.style.opacity = '0.5';
+            }, 500);
+        } else {
+            width += Math.floor(Math.random() * 12) + 3;
+            if(width > 100) width = 100;
+            progressFill.style.width = width + '%';
+        }
+    }, 140);
+
+    // Typewriter effect
+    const typewriterEl = document.getElementById('typewriterEl');
+    const phrases = [
+        '>_ hacking the future with AI & Cyber Defense',
+        '>_ software dev · e-governance · cloud native',
+        '>_ 100% Nigerian innovation, global standards',
+        '>_ securing digital assets with zero-trust architecture'
+    ];
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    function typeEffect() {
+        let currentPhrase = phrases[phraseIdx];
+        if (isDeleting) {
+            typewriterEl.innerText = currentPhrase.substring(0, charIdx-1);
+            charIdx--;
+            if(charIdx === 0) {
+                isDeleting = false;
+                phraseIdx = (phraseIdx+1) % phrases.length;
+            }
+        } else {
+            typewriterEl.innerText = currentPhrase.substring(0, charIdx+1);
+            charIdx++;
+            if(charIdx === currentPhrase.length) {
+                isDeleting = true;
+                setTimeout(() => {}, 2000);
+            }
+        }
+        setTimeout(typeEffect, isDeleting ? 50 : 100);
+    }
+    typeEffect();
+
+    // dynamic progress bar (cyber readiness simulation)
+    const dynamicProgress = document.getElementById('dynamicProgress');
+    const progressPercentSpan = document.getElementById('progressPercent');
+    const boostBtn = document.getElementById('boostBtn');
+    let currentProgress = 76;
+    function updateDynamicProgress(value) {
+        let newVal = Math.min(100, Math.max(0, value));
+        dynamicProgress.style.width = newVal + '%';
+        progressPercentSpan.innerText = newVal + '%';
+        if(newVal >= 95) document.getElementById('dynamicLabel').innerText = '🔥 Maximum Shield Active 🔥';
+        else if(newVal < 40) document.getElementById('dynamicLabel').innerText = '⚠️ AI Override Recommended ⚠️';
+        else document.getElementById('dynamicLabel').innerText = 'Active Defense & AI Analytics';
+    }
+    boostBtn.addEventListener('click', () => {
+        // animated boost + random glitch progress
+        let steps = 0;
+        let inter = setInterval(() => {
+            if(steps >= 15) {
+                clearInterval(inter);
+                currentProgress = Math.min(100, currentProgress + 18);
+                updateDynamicProgress(currentProgress);
+                return;
+            }
+            let flick = Math.floor(Math.random() * 100);
+            dynamicProgress.style.width = flick + '%';
+            progressPercentSpan.innerText = flick + '%';
+            steps++;
+        }, 40);
+        setTimeout(() => {
+            dynamicProgress.style.width = currentProgress + 18 + '%';
+            currentProgress = Math.min(100, currentProgress + 18);
+            updateDynamicProgress(currentProgress);
+        }, 650);
+        // additional matrix flash
+        const flashDiv = document.createElement('div');
+        flashDiv.style.position = 'fixed'; flashDiv.style.top=0; flashDiv.style.left=0; flashDiv.style.width='100%'; flashDiv.style.height='100%';
+        flashDiv.style.background = 'rgba(0,255,255,0.1)'; flashDiv.style.pointerEvents='none'; flashDiv.style.zIndex='999';
+        document.body.appendChild(flashDiv);
+        setTimeout(()=> flashDiv.remove(), 200);
+    });
+
+    // Contact form handling - simulate AI auto-response / email fallback
+    const form = document.getElementById('quickContact');
+    const feedbackDiv = document.getElementById('formFeedback');
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nameInput').value.trim();
+        const email = document.getElementById('emailInput').value.trim();
+        const msg = document.getElementById('msgInput').value.trim();
+        if(!name || !email) {
+            feedbackDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Name & email required for AI assistant.';
+            return;
+        }
+        feedbackDiv.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> AI neural agent processing request...';
+        // Simulate AI processing and then respond with "whatsapp/email recommendation"
+        setTimeout(() => {
+            feedbackDiv.innerHTML = `<i class="fas fa-check-circle"></i> ✅ Thanks ${name}, our AI support will respond within 2 hours. Meanwhile connect via WhatsApp for instant conversation. <i class="fab fa-whatsapp"></i>`;
+            // optional: also open mailto but non-intrusive
+            setTimeout(() => {
+                window.open(`mailto:mbbsmohd@gmail.com?subject=Consultation from ${name}&body=${msg}%0A%0A--%20via%20UMMI%20KHURSUM%20website`, '_blank');
+            }, 400);
+        }, 1200);
+        form.reset();
+    });
+
+    // Additional cool loading bar effect for any interaction (cyber progress)
+    const allCards = document.querySelectorAll('.service-card');
+    allCards.forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            const bar = document.getElementById('dynamicProgress');
+            if(bar) bar.style.transition = 'width 0.3s cubic-bezier(0.2, 1.8, 0.4, 1)';
+            setTimeout(() => { if(bar) bar.style.transition = ''; }, 300);
+        });
+    });
+</script>
+</body>
+</html>
